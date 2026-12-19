@@ -81,6 +81,96 @@ const manufacturers = {
         colour: "#444444",
         famous: "Toyota's luxury division",
         history: `Toyota started Lexus in 1989 with the LS 400. The division's one supercar, the LFA, was built in a dedicated works with a carbon fibre frame.`
+    },
+
+    "Aston Martin": {
+        country: "United Kingdom",
+        founded: 1913,
+        founder: "Lionel Martin, Robert Bamford",
+        headquarters: "Gaydon, England",
+        colour: "#2f6f6d",
+        famous: "GTs and James Bond's car of choice",
+        history: `Founded in 1913, Aston Martin has raced at Le Mans and survived seven bankruptcies. The Valkyrie project took the company into Formula One-derived hypercars.`
+    },
+
+    "Mercedes-AMG": {
+        country: "Germany",
+        founded: 1967,
+        founder: "Hans Werner Aufrecht, Erhard Melcher",
+        headquarters: "Affalterbach, Germany",
+        colour: "#2a2a2a",
+        famous: "Hand-built performance engines",
+        history: `AMG started as an engine tuning workshop in 1967 and became Mercedes' performance division. The ONE brought a Formula One power unit to the road.`
+    },
+
+    "Mercedes-Benz": {
+        country: "Germany",
+        founded: 1926,
+        founder: "Karl Benz, Gottlieb Daimler",
+        headquarters: "Stuttgart, Germany",
+        colour: "#8a8f98",
+        famous: "The 300 SL and a century of firsts",
+        history: `Mercedes-Benz traces back to the first petrol car in 1886. The 300 SL of 1954 introduced gullwing doors and direct petrol injection.`
+    },
+
+    Jaguar: {
+        country: "United Kingdom",
+        founded: 1935,
+        founder: "William Lyons",
+        headquarters: "Coventry, England",
+        colour: "#9d7a45",
+        famous: "E-Type, D-Type and XJ220",
+        history: `Jaguar won Le Mans five times in the 1950s with the C-Type and D-Type. The XJ220 held the production speed record in 1992.`
+    },
+
+    Nissan: {
+        country: "Japan",
+        founded: 1933,
+        founder: "Yoshisuke Aikawa",
+        headquarters: "Yokohama, Japan",
+        colour: "#c3002f",
+        famous: "Skyline GT-R and GT-R",
+        history: `The Skyline GT-R earned the name Godzilla on the racetracks of the 1990s. The R35 carried the GT-R name from 2007 onward.`
+    },
+
+    Ford: {
+        country: "United States",
+        founded: 1903,
+        founder: "Henry Ford",
+        headquarters: "Dearborn, United States",
+        colour: "#1d4f91",
+        famous: "The GT40's Le Mans streak",
+        history: `Ford built the GT40 to beat Ferrari at Le Mans in the 1960s and won four times. The modern GT carried the story on with a class win in 2016.`
+    },
+
+    Dodge: {
+        country: "United States",
+        founded: 1900,
+        founder: "Horace Dodge, John Dodge",
+        headquarters: "Auburn Hills, United States",
+        colour: "#b31942",
+        famous: "V10 muscle, the Viper",
+        history: `Dodge built its first car in 1914. The Viper arrived in 1992 with an 8.4-litre V10 and almost nothing else between driver and road.`
+    },
+
+    Audi: {
+        country: "Germany",
+        founded: 1909,
+        founder: "August Horch",
+        headquarters: "Ingolstadt, Germany",
+        colour: "#b8b8b8",
+        famous: "Quattro all-wheel drive",
+        history: `Audi pioneered quattro all-wheel drive in rallying in the 1980s. The R8 put a V10 behind the driver in a mid-engine supercar from 2006.`
+    },
+
+    Maserati: {
+        country: "Italy",
+        founded: 1914,
+        founder: "Alfieri Maserati",
+        headquarters: "Modena, Italy",
+        colour: "#1a2a5e",
+        famous: "Racing pedigree and the MC12",
+        history: `The Maserati brothers built racing cars in Bologna from 1914. The MC12 of 2004 homologated a GT1 racer that dominated the FIA GT championship.`
     }
 };
 

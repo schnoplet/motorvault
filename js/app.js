@@ -1,11 +1,13 @@
 // ======================================
 // Main Application Controller
-// - Boots the app
+// - Boots the app into the Garage
 // - Central navigation with a history
 //   stack (so "Back" works from anywhere)
 // - refreshCurrentPage() re-renders the
 //   active page after data changes
 // - Escape walks back through history
+// - The nav bar is invisible unless the
+//   pointer comes near it
 // ======================================
 
 let currentPageRenderer = null;
@@ -27,7 +29,7 @@ function navigate(renderer, pageId = null) {
 }
 
 function goBack() {
-    const previous = pageHistory.pop() || { renderer: showDashboard, id: "dashboardBtn" };
+    const previous = pageHistory.pop() || { renderer: showGarage, id: "garageBtn" };
     currentPageRenderer = previous.renderer;
     currentPageId = previous.id;
     if (previous.id !== null) setActiveSidebar(previous.id);
@@ -51,7 +53,7 @@ function refreshCurrentPage() {
     }
 }
 
-// Restart the entry animation on the page container. Resetting
+// Restart the crossfade on the page container. Resetting
 // offsetWidth forces the CSS animation to run again.
 function playPageAnimation() {
     const app = document.getElementById("app");
@@ -67,6 +69,59 @@ function setActiveSidebar(pageId) {
     });
 }
 
+// --------------------------------------
+// Proximity-revealed nav bar
+// The bar sits out of sight until the
+// pointer comes close to it, then fades
+// in. Move away and it fades back out.
+// --------------------------------------
+
+const NAV_REVEAL_DISTANCE = 140;
+
+function initNavAutoHide() {
+    const rail = document.querySelector(".sidebar");
+    if (!rail) return;
+
+    let visible = false;
+
+    function showNav() {
+        if (visible) return;
+        visible = true;
+        document.body.classList.remove("nav-hidden");
+    }
+
+    function hideNav() {
+        if (!visible) return;
+        visible = false;
+        document.body.classList.add("nav-hidden");
+    }
+
+    function updateFromPointer(event) {
+        const rect = rail.getBoundingClientRect();
+        const dx = Math.max(rect.left - event.clientX, 0, event.clientX - rect.right);
+        const dy = Math.max(rect.top - event.clientY, 0, event.clientY - rect.bottom);
+        const distance = Math.hypot(dx, dy);
+        if (distance <= NAV_REVEAL_DISTANCE) showNav();
+        else hideNav();
+    }
+
+    document.addEventListener("pointermove", updateFromPointer, { passive: true });
+
+    // Leaving the window always parks the bar out of sight
+    document.addEventListener("mouseleave", hideNav);
+
+    // Keyboard users: keep the bar up while its buttons hold focus
+    rail.addEventListener("focusin", showNav);
+    rail.addEventListener("focusout", () => {
+        if (!rail.contains(document.activeElement)) hideNav();
+    });
+
+    // Start out of sight: mark visible=true so the
+    // first hideNav() actually applies the class
+    visible = true;
+    hideNav();
+}
+
 // Escape walks back one page, but never while you are typing
 // in a field or have no history to walk back into.
 document.addEventListener("keydown", (event) => {
@@ -80,44 +135,28 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Sidebar icons
     const navIcons = {
-        dashboardBtn: "home",
-        browseBtn: "grid",
-        exploreBtn: "compass",
-        compareBtn: "scale",
-        garageBtn: "vault",
-        wishlistBtn: "heart",
-        settingsBtn: "gear",
-        adminBtn: "wrench"
+        garageBtn: "garage",
+        browseBtn: "grid"
     };
 
     const routes = {
-        dashboardBtn: showDashboard,
-        browseBtn: showBrowse,
-        exploreBtn: showExplore,
-        compareBtn: showCompare,
         garageBtn: showGarage,
-        wishlistBtn: showWishlist,
-        settingsBtn: showSettings,
-        adminBtn: showAdmin
+        browseBtn: showBrowse
     };
 
     Object.entries(routes).forEach(([buttonId, page]) => {
         const button = document.getElementById(buttonId);
         if (!button) return;
         const slot = button.querySelector(".icon-slot");
-        if (slot) slot.outerHTML = icon(navIcons[buttonId] || "grid");
+        if (slot) slot.outerHTML = icon(navIcons[buttonId] || "grid", 24);
         button.addEventListener("click", () => navigate(page, buttonId));
     });
 
-    // Apply persisted accent colour before first render
-    if (typeof applyAccentColour === "function") {
-        applyAccentColour();
-    }
+    initNavAutoHide();
 
-    currentPageRenderer = showDashboard;
-    currentPageId = "dashboardBtn";
-    setActiveSidebar("dashboardBtn");
-    showDashboard();
+    currentPageRenderer = showGarage;
+    currentPageId = "garageBtn";
+    setActiveSidebar("garageBtn");
+    showGarage();
 });
