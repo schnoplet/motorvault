@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotorVault</title>
+    <meta name="description" content="MotorVault. Track your collection, wishlist and dream garage.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="nav-group">Catalog</div>
+        <button id="dashboardBtn"><span class="icon-slot"></span><span>Home</span></button>
+        <button id="browseBtn"><span class="icon-slot"></span><span>Browse</span></button>
+        <button id="exploreBtn"><span class="icon-slot"></span><span>Explore</span></button>
+        <button id="compareBtn"><span class="icon-slot"></span><span>Compare</span></button>
+
+        <div class="nav-group">My Vault</div>
+        <button id="garageBtn"><span class="icon-slot"></span><span>Garage</span></button>
+        <button id="wishlistBtn"><span class="icon-slot"></span><span>Wishlist</span></button>
+
+        <div class="nav-group">System</div>
+        <button id="settingsBtn"><span class="icon-slot"></span><span>Settings</span></button>
+        <button id="adminBtn"><span class="icon-slot"></span><span>Admin</span></button>
+    </nav>
+    <main class="content">
+        <div id="app"></div>
+    </main>
+
+    <!-- Data (must load first) -->
+    <script src="js/cars.js?v=8"></script>
+    <script src="js/manufacturers-data.js?v=8"></script>
+
+    <!-- Core systems -->
+    <script src="js/icons.js?v=8"></script>
+    <script src="js/notifications.js?v=8"></script>
+    <script src="js/storage.js?v=8"></script>
+
+    <!-- Shared UI -->
+    <script src="js/car-card.js?v=8"></script>
+    <script src="js/garage-theme.js?v=8"></script>
+
+    <!-- Pages -->
+    <script src="js/featured.js?v=8"></script>
+    <script src="js/dashboard.js?v=8"></script>
+    <script src="js/browse.js?v=8"></script>
+    <script src="js/garage.js?v=8"></script>
+    <script src="js/profile.js?v=8"></script>
+    <script src="js/wishlist.js?v=8"></script>
+    <script src="js/compare.js?v=8"></script>
+    <script src="js/manufacturers.js?v=8"></script>
+    <script src="js/explore.js?v=8"></script>
+    <script src="js/admin-add.js?v=8"></script>
+    <script src="js/admin-edit.js?v=8"></script>
+    <script src="js/admin-delete.js?v=8"></script>
+    <script src="js/admin-database.js?v=8"></script>
+    <script src="js/admin.js?v=8"></script>
+    <script src="js/settings.js?v=8"></script>
+
+    <!-- Boot -->
+    <script src="js/app.js?v=8"></script>
+</body>
+</html>
