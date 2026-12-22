@@ -602,7 +602,7 @@ h2.section-title {
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     max-width: 900px;
-    margin-bottom: 16px;
+    margin: 0 auto 16px;
 }
 
 .compare-slot {
@@ -659,7 +659,7 @@ h2.section-title {
     border-radius: var(--r-md);
     background: var(--panel);
     padding: 12px;
-    margin-bottom: 16px;
+    margin: 0 auto 16px;
     max-width: 900px;
 }
 
