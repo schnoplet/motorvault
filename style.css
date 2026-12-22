@@ -729,6 +729,21 @@ h2.section-title {
 
 .compare-corner { background: rgba(255, 255, 255, 0.02); }
 
+.compare-spacer {
+    padding: 0;
+    background: transparent;
+    border-top: none !important;
+}
+
+/* Photo tiles are grid children of the table, so they
+   inherit the exact column geometry. Inset slightly so
+   they read as cards sitting above their own columns. */
+.compare-table .compare-slot {
+    padding: 0;
+    margin: 10px 10px 0;
+    border-top: none !important;
+}
+
 .compare-col-head {
     font-size: 11px;
     font-weight: 700;
@@ -761,6 +776,7 @@ h2.section-title {
 @media (max-width: 900px) {
     .compare-slots { gap: 8px; }
     .compare-slot { min-height: 110px; }
+    .compare-table .compare-slot { margin: 8px 8px 0; }
 }
 
 /* ======================================================

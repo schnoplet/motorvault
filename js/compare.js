@@ -71,20 +71,33 @@ function showCompare() {
         `;
     }
 
-    function tableHtml(cars) {
+    // The photo tiles live INSIDE the table grid as its
+    // first row, so every car sits exactly above its own
+    // column — one grid, one geometry, no drift. Empty
+    // slots render as an empty "Select car" column.
+    function panelHtml() {
+        const carAt = i => getCarById(compareIds[i]);
         return `
             <div class="compare-table-wrap">
-                <div class="compare-table" style="grid-template-columns: 150px repeat(${cars.length}, 1fr);">
+                <div class="compare-table" style="grid-template-columns: 150px repeat(3, 1fr);">
+                    <div class="compare-spacer"></div>
+                    ${[0, 1, 2].map(i => slotHtml(carAt(i), i)).join("")}
                     <div class="compare-corner"></div>
-                    ${cars.map(car => `
-                        <div class="compare-col-head">
-                            ${esc(car.brand)}
-                            <strong>${esc(car.model)}</strong>
-                        </div>
-                    `).join("")}
+                    ${[0, 1, 2].map(i => {
+                        const car = carAt(i);
+                        return car ? `
+                            <div class="compare-col-head">
+                                ${esc(car.brand)}
+                                <strong>${esc(car.model)}</strong>
+                            </div>
+                        ` : `<div class="compare-col-head compare-col-empty"></div>`;
+                    }).join("")}
                     ${COMPARE_ROWS.map(([label, get]) => `
                         <div class="compare-label">${label}</div>
-                        ${cars.map(car => `<div class="compare-cell">${esc(get(car))}</div>`).join("")}
+                        ${[0, 1, 2].map(i => {
+                            const car = carAt(i);
+                            return `<div class="compare-cell${car ? "" : " empty"}">${car ? esc(get(car)) : ""}</div>`;
+                        }).join("")}
                     `).join("")}
                 </div>
             </div>
@@ -98,11 +111,11 @@ function showCompare() {
             <div class="page-head">
                 <h2>Compare</h2>
             </div>
-            <div class="compare-slots">
-                ${compareIds.map((id, index) => slotHtml(getCarById(id), index)).join("")}
-            </div>
             ${comparePicking !== null ? pickerHtml() : ""}
-            ${cars.length >= 2 ? tableHtml(cars) : `
+            ${cars.length >= 2 ? panelHtml() : `
+                <div class="compare-slots">
+                    ${compareIds.map((id, index) => slotHtml(getCarById(id), index)).join("")}
+                </div>
                 <div class="empty-state">
                     <h2>Pick two or three cars</h2>
                     <p>They line up here, side by side.</p>
@@ -117,15 +130,18 @@ function showCompare() {
         // Empty slots: start picking
         app.querySelectorAll(".compare-pick").forEach(button => {
             button.addEventListener("click", () => {
-                comparePicking = Number(button.dataset.slot);
+                const index = Number(button.dataset.slot);
+                comparePicking = comparePicking === index ? null : index;
                 render();
             });
         });
 
-        // Filled slots: click to swap, × to clear
+        // Filled slots: click to swap (click again to
+        // cancel), × to clear
         app.querySelectorAll(".compare-slot.filled").forEach(slot => {
             slot.addEventListener("click", () => {
-                comparePicking = Number(slot.dataset.slot);
+                const index = Number(slot.dataset.slot);
+                comparePicking = comparePicking === index ? null : index;
                 render();
             });
         });
