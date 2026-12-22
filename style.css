@@ -593,6 +593,177 @@ h2.section-title {
 .timeline-content p { font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 
 /* ======================================================
+   Compare — three slots, one quiet table.
+   Cars are picked inside this tab only.
+   ====================================================== */
+
+.compare-slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 900px;
+    margin-bottom: 16px;
+}
+
+.compare-slot {
+    position: relative;
+    border: 1px dashed rgba(255, 255, 255, 0.18);
+    border-radius: var(--r-md);
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+}
+
+.compare-slot.picking { border-color: rgba(225, 6, 0, 0.55); }
+
+.compare-slot.filled {
+    border-style: solid;
+    cursor: pointer;
+    padding: 0;
+}
+
+.compare-slot.filled img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+}
+
+.compare-slot-name {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+}
+
+.compare-clear {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    justify-content: center;
+    font-size: 15px;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.compare-picker {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--panel);
+    padding: 12px;
+    margin-bottom: 16px;
+    max-width: 900px;
+}
+
+.compare-picker input { width: 100%; margin-bottom: 10px; }
+
+.compare-list {
+    max-height: 260px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 4px;
+}
+
+.compare-row {
+    width: 100%;
+    justify-content: flex-start;
+    background: transparent;
+    border: none;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    min-width: 0;
+}
+
+.compare-row:hover { background: rgba(255, 255, 255, 0.06); }
+
+.compare-row img {
+    width: 44px;
+    height: 28px;
+    object-fit: cover;
+    border-radius: var(--r-sm);
+    flex: none;
+    background: #0a0a0a;
+}
+
+.compare-row span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.compare-row.disabled { opacity: 0.35; pointer-events: none; }
+
+.compare-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.compare-table {
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--panel);
+    min-width: 620px;
+}
+
+.compare-table > div {
+    padding: 11px 14px;
+    font-size: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.compare-corner,
+.compare-col-head { border-top: none !important; }
+
+.compare-corner { background: rgba(255, 255, 255, 0.02); }
+
+.compare-col-head {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.compare-col-head strong {
+    display: block;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 14px;
+    margin-top: 3px;
+}
+
+.compare-label {
+    color: var(--text-faint);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    align-self: center;
+    background: rgba(255, 255, 255, 0.02);
+    white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+    .compare-slots { gap: 8px; }
+    .compare-slot { min-height: 110px; }
+}
+
+/* ======================================================
    Empty state
    ====================================================== */
 

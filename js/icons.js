@@ -24,6 +24,7 @@ const ICONS = {
         body: GARAGE_PATHS
     },
     grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+    compare: '<path d="M4 8.5h12.5M13.5 5.5l3 3-3 3"/><path d="M20 15.5H7.5M10.5 12.5l-3 3 3 3"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m15.8 15.8 4.2 4.2"/>',
     arrowLeft: '<path d="M10.5 6 4.5 12l6 6M4.5 12H19"/>'
 };

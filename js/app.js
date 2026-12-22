@@ -82,6 +82,13 @@ function initNavAutoHide() {
     const rail = document.querySelector(".sidebar");
     if (!rail) return;
 
+    // Touch devices have no pointer to approach
+    // with, so their bar simply stays put.
+    if (window.matchMedia("(hover: none)").matches) {
+        document.body.classList.remove("nav-hidden");
+        return;
+    }
+
     let visible = false;
 
     function showNav() {
@@ -137,12 +144,14 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("DOMContentLoaded", () => {
     const navIcons = {
         garageBtn: "garage",
-        browseBtn: "grid"
+        browseBtn: "grid",
+        compareBtn: "compare"
     };
 
     const routes = {
         garageBtn: showGarage,
-        browseBtn: showBrowse
+        browseBtn: showBrowse,
+        compareBtn: showCompare
     };
 
     Object.entries(routes).forEach(([buttonId, page]) => {

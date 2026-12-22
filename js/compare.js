@@ -1,176 +1,164 @@
 // ======================================
-// Compare Cars
-// - Selection persists across reloads
-// - Picker page when fewer than two cars
-// - Head-to-head table with winners
+// Compare
+// Up to three cars side by side. Cars are
+// picked here, inside the Compare tab only
+// — Garage and Browse never change. The
+// table puts raw numbers next to each
+// other: no scoring, no "better" markers.
 // ======================================
 
-let compareCars = (() => {
-    try {
-        const parsed = JSON.parse(localStorage.getItem("compareCars") || "[]");
-        return Array.isArray(parsed) ? parsed.map(Number) : [];
-    } catch {
-        return [];
-    }
-})();
+let compareIds = [null, null, null];
+let comparePicking = null;
 
-function saveCompare() {
-    localStorage.setItem("compareCars", JSON.stringify(compareCars));
-}
-
-function isComparing(id) {
-    return compareCars.includes(Number(id));
-}
-
-function toggleCompare(id) {
-    const carId = Number(id);
-    if (compareCars.includes(carId)) {
-        compareCars = compareCars.filter(carId2 => carId2 !== carId);
-        showNotification("Removed from comparison");
-    } else {
-        if (compareCars.length >= 2) {
-            showNotification("Max 2 cars. Remove one first.");
-            return;
-        }
-        compareCars.push(carId);
-        showNotification(
-            compareCars.length === 2
-                ? "Two picked. Open Compare."
-                : "Pick one more car"
-        );
-    }
-    saveCompare();
-}
+const COMPARE_ROWS = [
+    ["Year", car => car.year],
+    ["Horsepower", car => `${car.horsepower} hp`],
+    ["Top speed", car => car.topSpeed],
+    ["Engine", car => car.engine],
+    ["Transmission", car => car.transmission],
+    ["Drivetrain", car => car.drivetrain],
+    ["Category", car => car.category],
+    ["Country", car => car.country],
+    ["Estimated value", car => `$${Number(car.value).toLocaleString()}`]
+];
 
 function showCompare() {
     const app = document.getElementById("app");
 
-    // Drop any id that no longer points at a real car
-    // (e.g. a custom car that was deleted in Admin)
-    const valid = compareCars.filter(id => getCarById(id) !== undefined);
-    if (valid.length !== compareCars.length) {
-        compareCars = valid;
-        saveCompare();
+    function slotHtml(car, index) {
+        const picking = comparePicking === index ? "picking" : "";
+        if (!car) {
+            return `
+                <div class="compare-slot ${picking}">
+                    <button class="compare-pick" data-slot="${index}">
+                        ${comparePicking === index ? "Picking…" : "Select car"}
+                    </button>
+                </div>
+            `;
+        }
+        return `
+            <div class="compare-slot filled ${picking}" data-slot="${index}" title="Change car">
+                <img src="${esc(car.image)}" alt="${esc(car.brand)} ${esc(car.model)}"
+                     onerror="this.style.visibility='hidden'">
+                <span class="compare-slot-name">${esc(car.model)}</span>
+                <button class="compare-clear" data-slot="${index}" title="Remove from compare">&times;</button>
+            </div>
+        `;
     }
 
-    const car1 = compareCars[0] !== undefined ? getCarById(compareCars[0]) : null;
-    const car2 = compareCars[1] !== undefined ? getCarById(compareCars[1]) : null;
+    function pickerHtml() {
+        return `
+            <div class="compare-picker">
+                <input id="compareSearch" type="text" placeholder="Search by brand or model">
+                <div id="compareList" class="compare-list">
+                    ${getAllCars()
+                        .slice()
+                        .sort((a, b) =>
+                            a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model)
+                        )
+                        .map(car => `
+                            <button
+                                class="compare-row ${compareIds.includes(car.id) ? "disabled" : ""}"
+                                data-id="${car.id}"
+                                data-search="${esc(`${car.brand} ${car.model}`.toLowerCase())}"
+                            >
+                                <img src="${esc(car.image)}" alt="" onerror="this.style.display='none'">
+                                <span>${esc(car.brand)} &middot; ${esc(car.model)}</span>
+                            </button>
+                        `).join("")}
+                </div>
+            </div>
+        `;
+    }
 
-    if (!car1 || !car2) {
-        const picked = [car1, car2].filter(Boolean);
+    function tableHtml(cars) {
+        return `
+            <div class="compare-table-wrap">
+                <div class="compare-table" style="grid-template-columns: 150px repeat(${cars.length}, 1fr);">
+                    <div class="compare-corner"></div>
+                    ${cars.map(car => `
+                        <div class="compare-col-head">
+                            ${esc(car.brand)}
+                            <strong>${esc(car.model)}</strong>
+                        </div>
+                    `).join("")}
+                    ${COMPARE_ROWS.map(([label, get]) => `
+                        <div class="compare-label">${label}</div>
+                        ${cars.map(car => `<div class="compare-cell">${esc(get(car))}</div>`).join("")}
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+
+    function render() {
+        const cars = compareIds.map(getCarById).filter(Boolean);
+
         app.innerHTML = `
             <div class="page-head">
-                <h2>${icon("scale", 18)}Compare</h2>
+                <h2>Compare</h2>
             </div>
-            <div class="compare-picker">
-                ${[0, 1].map(slot => picked[slot] ? `
-                    <div class="compare-card">
-                        <img class="car-image" style="border-radius:10px;aspect-ratio:16/10;object-fit:cover;width:100%;"
-                            src="${esc(picked[slot].image)}"
-                            onerror="this.onerror=null;this.src='assets/images/no-image.svg'">
-                        <h2>${esc(picked[slot].brand)}</h2>
-                        <h3>${esc(picked[slot].model)}</h3>
-                        <button onclick="toggleCompare(${picked[slot].id}); refreshCurrentPage();">
-                            ${icon("close", 12)}<span>Remove</span>
-                        </button>
-                    </div>
-                ` : `
-                    <div class="compare-card compare-empty">Slot ${slot + 1}: empty</div>
-                `).join("")}
+            <div class="compare-slots">
+                ${compareIds.map((id, index) => slotHtml(getCarById(id), index)).join("")}
             </div>
-            <p class="compare-hint">
-                Press Compare on any car card to fill the slots.
-            </p>
+            ${comparePicking !== null ? pickerHtml() : ""}
+            ${cars.length >= 2 ? tableHtml(cars) : `
+                <div class="empty-state">
+                    <h2>Pick two or three cars</h2>
+                    <p>They line up here, side by side.</p>
+                </div>
+            `}
         `;
-        return;
+
+        bind();
     }
 
-    const rows = [
-        {
-            label: "Horsepower",
-            a: `${car1.horsepower} hp`,
-            b: `${car2.horsepower} hp`,
-            aWins: Number(car1.horsepower) > Number(car2.horsepower),
-            bWins: Number(car2.horsepower) > Number(car1.horsepower)
-        },
-        {
-            label: "Top speed",
-            a: esc(car1.topSpeed),
-            b: esc(car2.topSpeed),
-            aWins: parseFloat(car1.topSpeed) > parseFloat(car2.topSpeed),
-            bWins: parseFloat(car2.topSpeed) > parseFloat(car1.topSpeed)
-        },
-        {
-            label: "Value",
-            a: `$${Number(car1.value).toLocaleString()}`,
-            b: `$${Number(car2.value).toLocaleString()}`,
-            aWins: Number(car1.value) > Number(car2.value),
-            bWins: Number(car2.value) > Number(car1.value)
-        },
-        {
-            label: "Year",
-            a: car1.year,
-            b: car2.year,
-            aWins: Number(car1.year) > Number(car2.year),
-            bWins: Number(car2.year) > Number(car1.year)
-        },
-        {
-            label: "Engine",
-            a: esc(car1.engine || "—"),
-            b: esc(car2.engine || "—")
-        },
-        {
-            label: "Drivetrain",
-            a: esc(car1.drivetrain || "—"),
-            b: esc(car2.drivetrain || "—")
-        },
-        {
-            label: "Country",
-            a: esc(car1.country),
-            b: esc(car2.country)
-        },
-        {
-            label: "Rarity",
-            a: esc(car1.rarity),
-            b: esc(car2.rarity)
-        }
-    ];
+    function bind() {
+        // Empty slots: start picking
+        app.querySelectorAll(".compare-pick").forEach(button => {
+            button.addEventListener("click", () => {
+                comparePicking = Number(button.dataset.slot);
+                render();
+            });
+        });
 
-    app.innerHTML = `
-        <div class="page-head">
-            <h2>${icon("scale", 18)}Compare</h2>
-        </div>
-        <div class="compare-table-wrap">
-            <table class="compare-table">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>
-                            <img class="compare-thumb" src="${esc(car1.image)}"
-                                onerror="this.onerror=null;this.src='assets/images/no-image.svg'">
-                            <div class="compare-name">${esc(car1.brand)}<strong>${esc(car1.model)}</strong></div>
-                        </th>
-                        <th>
-                            <img class="compare-thumb" src="${esc(car2.image)}"
-                                onerror="this.onerror=null;this.src='assets/images/no-image.svg'">
-                            <div class="compare-name">${esc(car2.brand)}<strong>${esc(car2.model)}</strong></div>
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${rows.map(row => `
-                    <tr>
-                        <td class="compare-label">${row.label}</td>
-                        <td class="${row.aWins ? "winner" : ""}">${row.a}${row.aWins ? " ✓" : ""}</td>
-                        <td class="${row.bWins ? "winner" : ""}">${row.b}${row.bWins ? " ✓" : ""}</td>
-                    </tr>
-                    `).join("")}
-                </tbody>
-            </table>
-        </div>
-        <div class="profile-actions">
-            <button onclick="goBack()">${icon("arrowLeft", 13)}<span>Back</span></button>
-            <button onclick="navigate(showBrowse, 'browseBtn')">${icon("grid", 13)}<span>Change cars</span></button>
-        </div>
-    `;
+        // Filled slots: click to swap, × to clear
+        app.querySelectorAll(".compare-slot.filled").forEach(slot => {
+            slot.addEventListener("click", () => {
+                comparePicking = Number(slot.dataset.slot);
+                render();
+            });
+        });
+
+        app.querySelectorAll(".compare-clear").forEach(button => {
+            button.addEventListener("click", (event) => {
+                event.stopPropagation();
+                compareIds[Number(button.dataset.slot)] = null;
+                render();
+            });
+        });
+
+        // Picker: live search filter and row selection
+        const search = document.getElementById("compareSearch");
+        const list = document.getElementById("compareList");
+        if (search && list) {
+            search.addEventListener("input", () => {
+                const term = search.value.toLowerCase().trim();
+                list.querySelectorAll(".compare-row").forEach(row => {
+                    row.style.display = !term || row.dataset.search.includes(term) ? "" : "none";
+                });
+            });
+            search.focus();
+
+            list.querySelectorAll(".compare-row:not(.disabled)").forEach(row => {
+                row.addEventListener("click", () => {
+                    compareIds[comparePicking] = Number(row.dataset.id);
+                    comparePicking = null;
+                    render();
+                });
+            });
+        }
+    }
+
+    render();
 }
