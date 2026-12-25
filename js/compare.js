@@ -79,7 +79,7 @@ function showCompare() {
         const carAt = i => getCarById(compareIds[i]);
         return `
             <div class="compare-table-wrap">
-                <div class="compare-table" style="grid-template-columns: 150px repeat(3, 1fr);">
+                <div class="compare-table">
                     <div class="compare-spacer"></div>
                     ${[0, 1, 2].map(i => slotHtml(carAt(i), i)).join("")}
                     <div class="compare-corner"></div>
