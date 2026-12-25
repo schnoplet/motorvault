@@ -9,6 +9,7 @@
 
 let compareIds = [null, null, null];
 let comparePicking = null;
+let pickerEscHandler = null;
 
 const COMPARE_ROWS = [
     ["Year", car => car.year],
@@ -48,6 +49,7 @@ function showCompare() {
 
     function pickerHtml() {
         return `
+            <div class="compare-picker-backdrop">
             <div class="compare-picker">
                 <input id="compareSearch" type="text" placeholder="Search by brand or model">
                 <div id="compareList" class="compare-list">
@@ -67,6 +69,7 @@ function showCompare() {
                             </button>
                         `).join("")}
                 </div>
+            </div>
             </div>
         `;
     }
@@ -107,26 +110,54 @@ function showCompare() {
     function render() {
         const cars = compareIds.map(getCarById).filter(Boolean);
 
+        // A stale Escape handler from a previous picker must go
+        if (pickerEscHandler) {
+            document.removeEventListener("keydown", pickerEscHandler, true);
+            pickerEscHandler = null;
+        }
+
+        // The table is ALWAYS on screen — empty slots just show
+        // "Select car" tiles. Adding a car fills a column in
+        // place: nothing swaps, nothing jumps.
         app.innerHTML = `
             <div class="page-head">
                 <h2>Compare</h2>
             </div>
+            ${panelHtml()}
+            ${cars.length < 2 ? `
+                <p class="compare-hint">
+                    ${cars.length === 0
+                        ? "Select up to three cars to see their numbers side by side."
+                        : "Add one more car to start comparing."}
+                </p>
+            ` : ""}
             ${comparePicking !== null ? pickerHtml() : ""}
-            ${cars.length >= 2 ? panelHtml() : `
-                <div class="compare-slots">
-                    ${compareIds.map((id, index) => slotHtml(getCarById(id), index)).join("")}
-                </div>
-                <div class="empty-state">
-                    <h2>Pick two or three cars</h2>
-                    <p>They line up here, side by side.</p>
-                </div>
-            `}
         `;
 
         bind();
     }
 
+    function closePicker() {
+        comparePicking = null;
+        render();
+    }
+
     function bind() {
+        // The picker is a fixed overlay, so it never pushes
+        // the table around. Backdrop click or Escape closes it.
+        const backdrop = app.querySelector(".compare-picker-backdrop");
+        if (backdrop) {
+            backdrop.addEventListener("click", (event) => {
+                if (event.target === backdrop) closePicker();
+            });
+            pickerEscHandler = (event) => {
+                if (event.key !== "Escape") return;
+                event.stopPropagation();
+                closePicker();
+            };
+            document.addEventListener("keydown", pickerEscHandler, true);
+        }
+
         // Empty slots: start picking
         app.querySelectorAll(".compare-pick").forEach(button => {
             button.addEventListener("click", () => {
