@@ -48,6 +48,8 @@ function showProfile(id) {
             </button>
             <button id="profileManufacturerBtn">More from ${esc(car.brand)}</button>
         </div>
+        <div class="profile-columns">
+    <div class="profile-col">
         <h2 class="section-title">Specification</h2>
         <div class="spec-sheet">
             ${specRows.map(([label, value]) => `
@@ -57,8 +59,12 @@ function showProfile(id) {
             </div>
             `).join("")}
         </div>
+    </div>
+    <div class="profile-col">
         <h2 class="section-title">More from ${esc(car.brand)}</h2>
         <div id="similarCars" class="car-grid"></div>
+    </div>
+</div>
     `;
 
     document.getElementById("profileGarageBtn").addEventListener("click", () => {

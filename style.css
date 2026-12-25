@@ -85,8 +85,8 @@ select option { background: #0b0b0b; color: var(--text); }
 h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
 
 /* ======================================================
-   Nav bar — icons only, invisible until the
-   pointer comes near it, then it fades in.
+   Nav bar — icons only, fixed rail on
+   desktop, floating pill on mobile.
    ====================================================== */
 
 .sidebar {
@@ -102,14 +102,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; }
     gap: 6px;
     background: rgba(0, 0, 0, 0.92);
     border-right: 1px solid var(--border);
-    transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .3s;
     z-index: 200;
-}
-
-body.nav-hidden .sidebar {
-    transform: translateX(-100%);
-    opacity: 0;
-    pointer-events: none;
 }
 
 .sidebar button {
@@ -471,6 +464,51 @@ h2.section-title {
 }
 
 .spec-row .spec-value { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Two columns under the hero: the spec sheet on the
+   left, "More from <brand>" on the right — matching
+   panels that fill the space under the description. */
+
+.profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: stretch;
+}
+
+.profile-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.profile-col .spec-sheet {
+    max-width: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-col .spec-row {
+    flex: 1;
+    align-items: center;
+}
+
+/* The related-cars panel mirrors the spec sheet's
+   frame and stretches to the exact same height. */
+#similarCars {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--panel);
+    padding: 14px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: stretch;
+}
+
+#similarCars .car-media { aspect-ratio: auto; flex: 1; min-height: 0; max-height: 300px; }
+#similarCars .car-card { display: flex; flex-direction: column; }
 
 /* ======================================================
    Manufacturer page
@@ -835,14 +873,10 @@ h2.section-title {
         background: rgba(0, 0, 0, 0.92);
         box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
         transform: translate(-50%, 0);
-        transition: transform .3s cubic-bezier(.4, 0, .2, 1), opacity .3s;
-    }
-    body.nav-hidden .sidebar {
-        transform: translate(-50%, 135%);
-        opacity: 0;
     }
     .content { padding: 20px 16px 84px; }
     .profile-hero { grid-template-columns: 1fr; }
+    .profile-columns { grid-template-columns: 1fr; gap: 0; }
     .garage-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .garage-stat { padding: 11px 12px; }
     .car-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
